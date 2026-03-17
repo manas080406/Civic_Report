@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Civic Issue Reporting System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 1rem;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .user-info i {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info h3 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-info p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: background 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title h1 {
+            color: #333;
+            font-size: 2rem;
+        }
+
+        .page-title p {
+            color: #666;
+        }
+
+        .date-time {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.pending { background: #fff3cd; color: #856404; }
+        .stat-icon.progress { background: #cce5ff; color: #004085; }
+        .stat-icon.resolved { background: #d4edda; color: #155724; }
+        .stat-icon.total { background: #e2e3e5; color: #383d41; }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Recent Complaints */
+        .recent-complaints {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-header h2 {
+            color: #333;
+            font-size: 1.3rem;
+        }
+
+        .view-all {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .complaints-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .complaints-table th {
+            text-align: left;
+            padding: 1rem;
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .complaints-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-progress { background: #cce5ff; color: #004085; }
+        .status-resolved { background: #d4edda; color: #155724; }
+
+        .action-btn {
+            padding: 0.4rem 1rem;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            transition: background 0.3s;
+        }
+
+        .action-btn:hover {
+            background: #5a67d8;
+        }
+
+        /* Notifications */
+        .notifications {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .notification-item {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-icon.submitted { background: #e3f2fd; color: #1976d2; }
+        .notification-icon.updated { background: #fff3e0; color: #f57c00; }
+        .notification-icon.resolved { background: #e8f5e8; color: #388e3c; }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-content p {
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-time {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>CivicReport</h2>
+        </div>
+        
+        <div class="user-info">
+            <i>👤</i>
+            <h3>{{ user_name }}</h3>
+            <p>Citizen</p>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="/dashboard" class="nav-link active">
+                    <i>📊</i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/report-issue" class="nav-link">
+                    <i>📝</i> Report Issue
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/view-complaints" class="nav-link">
+                    <i>📋</i> My Complaints
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/analytics" class="nav-link">
+                    <i>📈</i> Analytics
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/profile" class="nav-link">
+                    <i>👤</i> Profile
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/logout" class="nav-link">
+                    <i>🚪</i> Logout
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <div class="page-title" style="display: flex; align-items: center; gap: 1rem;">
+                <button onclick="history.back()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #667eea; margin-top: -5px;">&#8592;</button>
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Welcome back, {{ user_name }}!</p>
+                </div>
+            </div>
+            <div class="date-time" id="datetime">
+                Loading...
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon total">📊</div>
+                    <div class="stat-value">{{ stats.total }}</div>
+                </div>
+                <div class="stat-label">Total Complaints</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon pending">⏳</div>
+                    <div class="stat-value">{{ stats.pending }}</div>
+                </div>
+                <div class="stat-label">Pending</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon progress">🔄</div>
+                    <div class="stat-value">{{ stats.in_progress }}</div>
+                </div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon resolved">✅</div>
+                    <div class="stat-value">{{ stats.resolved }}</div>
+                </div>
+                <div class="stat-label">Resolved</div>
+            </div>
+        </div>
+
+        <!-- Recent Complaints -->
+        <div class="recent-complaints">
+            <div class="section-header">
+                <h2>Recent Complaints</h2>
+                <a href="/view-complaints" class="view-all">View All →</a>
+            </div>
+            
+            <table class="complaints-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Category</th>
+                        <th>Title</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for complaint in recent_complaints %}
+                    <tr>
+                        <td>#{{ complaint.complaint_id }}</td>
+                        <td>{{ complaint.category }}</td>
+                        <td>{{ complaint.title }}</td>
+                        <td>{{ complaint.location }}</td>
+                        <td>
+                            <span class="status-badge status-{{ complaint.status.lower().replace(' ', '') }}">
+                                {{ complaint.status }}
+                            </span>
+                        </td>
+                        <td>{{ complaint.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <a href="/track-complaint/{{ complaint.complaint_id }}" class="action-btn">Track</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem; color: #666;">
+                            No complaints reported yet. <a href="/report-issue">Report your first issue!</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Notifications -->
+        <div class="notifications">
+            <div class="section-header">
+                <h2>Recent Notifications</h2>
+            </div>
+            
+            {% for notification in notifications %}
+            <div class="notification-item" id="notification-{{ notification._id }}">
+                <div class="notification-icon {{ notification.type }}">
+                    {% if notification.type == 'complaint_submitted' %}📝
+                    {% elif notification.type == 'status_update' %}🔄
+                    {% else %}✅{% endif %}
+                </div>
+                <div class="notification-content">
+                    <p>{{ notification.message }}</p>
+                    <span class="notification-time">{{ notification.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                </div>
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 2rem; color: #666;">
+                No new notifications
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        // Update date and time
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            document.getElementById('datetime').textContent = now.toLocaleDateString('en-US', options);
+        }
+        
+        updateDateTime();
+        setInterval(updateDateTime, 60000);
+
+        // Mark notifications as read when clicked
+        document.querySelectorAll('.notification-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const notificationId = this.id.replace('notification-', '');
+                fetch(`/mark-notification-read/${notificationId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            this.style.opacity = '0.5';
+                        }
+                    });
+            });
+        });
+    </script>
+</body>
+</html>

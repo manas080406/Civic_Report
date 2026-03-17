@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Complaint - Civic Issue Reporting System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        /* Sidebar (same as dashboard) */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 1rem;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .user-info i {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info h3 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-info p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: background 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .track-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .complaint-header {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .complaint-id {
+            font-size: 1.5rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .complaint-title {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .complaint-meta {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            color: #666;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Status Timeline */
+        .timeline {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .timeline-title {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+
+        .timeline-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 3rem;
+        }
+
+        .timeline-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #e0e0e0;
+            z-index: 1;
+        }
+
+        .timeline-step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            flex: 1;
+        }
+
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .step-icon.completed {
+            background: #28a745;
+            border-color: #28a745;
+            color: white;
+        }
+
+        .step-icon.active {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(102, 126, 234, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(102, 126, 234, 0);
+            }
+        }
+
+        .step-label {
+            font-size: 0.9rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .step-date {
+            font-size: 0.8rem;
+            color: #999;
+            margin-top: 0.25rem;
+        }
+
+        /* Complaint Details */
+        .details-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .detail-item {
+            margin-bottom: 1rem;
+        }
+
+        .detail-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* Comments Section */
+        .comments-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .comment {
+            padding: 1rem;
+            border-left: 3px solid #667eea;
+            background: #f8f9fa;
+            margin-bottom: 1rem;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .comment-author {
+            font-weight: 500;
+            color: #667eea;
+        }
+
+        .comment-date {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        .comment-text {
+            color: #333;
+        }
+
+        .btn-back {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            margin-top: 1rem;
+            transition: background 0.3s;
+        }
+
+        .btn-back:hover {
+            background: #5a67d8;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .timeline-steps {
+                flex-direction: column;
+                gap: 2rem;
+            }
+            
+            .timeline-steps::before {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>CivicReport</h2>
+        </div>
+        
+        <div class="user-info">
+            <i>👤</i>
+            <h3>{{ session.get('user_name', 'User') }}</h3>
+            <p>Citizen</p>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="/dashboard" class="nav-link">
+                    <i>📊</i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/report-issue" class="nav-link">
+                    <i>📝</i> Report Issue
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/view-complaints" class="nav-link">
+                    <i>📋</i> My Complaints
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/analytics" class="nav-link">
+                    <i>📈</i> Analytics
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/profile" class="nav-link">
+                    <i>👤</i> Profile
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/logout" class="nav-link">
+                    <i>🚪</i> Logout
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="track-container">
+            <!-- Complaint Header -->
+            <div class="complaint-header" style="position: relative;">
+                <button onclick="history.back()" style="position: absolute; left: 2rem; top: 2rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #333;">&#8592;</button>
+                <div style="padding-left: 3rem;">
+                    <div class="complaint-id">Complaint #{{ complaint.complaint_id }}</div>
+                    <h1 class="complaint-title">{{ complaint.title }}</h1>
+                    <div class="complaint-meta">
+                    <div class="meta-item">
+                        <span>📅</span> Reported: {{ complaint.created_at.strftime('%B %d, %Y') }}
+                    </div>
+                    <div class="meta-item">
+                        <span>📍</span> {{ complaint.location }}
+                    </div>
+                    <div class="meta-item">
+                        <span>🏷️</span> {{ complaint.category }}
+                    </div>
+                    <div class="meta-item">
+                        <span>⚡</span> Priority: {{ complaint.priority }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Timeline -->
+            <div class="timeline">
+                <h2 class="timeline-title">Status Timeline</h2>
+                <div class="timeline-steps">
+                    <div class="timeline-step">
+                        <div class="step-icon {% if complaint.status != 'Pending' %}completed{% elif complaint.status == 'Pending' %}active{% endif %}">
+                            📝
+                        </div>
+                        <div class="step-label">Submitted</div>
+                        <div class="step-date">{{ complaint.created_at.strftime('%Y-%m-%d') }}</div>
+                    </div>
+                    
+                    <div class="timeline-step">
+                        <div class="step-icon {% if complaint.status == 'In Progress' or complaint.status == 'Resolved' %}completed{% elif complaint.status == 'In Progress' %}active{% endif %}">
+                            🔄
+                        </div>
+                        <div class="step-label">In Progress</div>
+                        {% if complaint.status == 'In Progress' or complaint.status == 'Resolved' %}
+                        <div class="step-date">{{ complaint.updated_at.strftime('%Y-%m-%d') }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="timeline-step">
+                        <div class="step-icon {% if complaint.status == 'Resolved' %}completed{% endif %}">
+                            ✅
+                        </div>
+                        <div class="step-label">Resolved</div>
+                        {% if complaint.status == 'Resolved' %}
+                        <div class="step-date">{{ complaint.resolution_date.strftime('%Y-%m-%d') }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 1rem;">
+                    <span class="status-badge status-{{ complaint.status.lower().replace(' ', '') }}" 
+                          style="padding: 0.5rem 2rem; font-size: 1rem;">
+                        Current Status: {{ complaint.status }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Complaint Details -->
+            <div class="details-section">
+                <h2 class="timeline-title">Complaint Details</h2>
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Description</div>
+                        <div class="detail-value">{{ complaint.description }}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Landmark</div>
+                        <div class="detail-value">{{ complaint.landmark or 'Not specified' }}</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Coordinates</div>
+                        <div class="detail-value">
+                            {% if complaint.latitude and complaint.longitude %}
+                                {{ complaint.latitude }}, {{ complaint.longitude }}
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Last Updated</div>
+                        <div class="detail-value">{{ complaint.updated_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </div>
+                </div>
+
+                {% if complaint.image %}
+                <div style="margin-top: 1.5rem;">
+                    <div class="detail-label">Attached Image</div>
+                    <img src="data:image/jpeg;base64,{{ complaint.image }}" 
+                         alt="Complaint image" 
+                         style="max-width: 100%; max-height: 300px; margin-top: 1rem; border-radius: 10px;">
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Comments Section -->
+            <div class="comments-section">
+                <h2 class="timeline-title">Updates & Comments</h2>
+                
+                {% if complaint.comments %}
+                    {% for comment in complaint.comments %}
+                    <div class="comment">
+                        <div class="comment-header">
+                            <span class="comment-author">{{ comment.by }}</span>
+                            <span class="comment-date">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        </div>
+                        <div class="comment-text">{{ comment.text }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: #666; text-align: center; padding: 2rem;">
+                        No updates yet. Check back later.
+                    </p>
+                {% endif %}
+            </div>
+
+            <a href="/view-complaints" class="btn-back">← Back to Complaints</a>
+        </div>
+    </div>
+</body>
+</html>

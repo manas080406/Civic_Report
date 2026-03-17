@@ -1,0 +1,10 @@
+Flask
+Flask-PyMongo
+pymongo
+Werkzeug
+click
+itsdangerous
+Jinja2
+MarkupSafe
+certifi
+dnspython

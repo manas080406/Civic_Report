@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Civic Issue Reporting System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 2rem 1rem;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .user-info i {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info h3 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-info p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: background 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            color: #333;
+            font-size: 2rem;
+        }
+
+        .date-time {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Complaints Table */
+        .complaints-table-container {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .table-header h2 {
+            color: #333;
+            font-size: 1.3rem;
+        }
+
+        .table-filters {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .table-filters select {
+            padding: 0.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .complaints-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .complaints-table th {
+            text-align: left;
+            padding: 1rem;
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .complaints-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .status-select {
+            padding: 0.25rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 0.85rem;
+        }
+
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-progress { background: #cce5ff; color: #004085; }
+        .status-resolved { background: #d4edda; color: #155724; }
+
+        .btn-update {
+            padding: 0.25rem 0.75rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .btn-update:hover {
+            background: #5a67d8;
+        }
+
+        .comment-input {
+            width: 200px;
+            padding: 0.25rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .complaints-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>CivicReport</h2>
+            <p style="font-size: 0.8rem; opacity: 0.8;">Admin Panel</p>
+        </div>
+        
+        <div class="user-info">
+            <i>👤</i>
+            <h3>{{ session.get('user_name', 'Admin') }}</h3>
+            <p>Administrator</p>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="/admin/dashboard" class="nav-link active">
+                    <i>📊</i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/admin/all-complaints" class="nav-link">
+                    <i>📋</i> All Complaints
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/admin/analytics" class="nav-link">
+                    <i>📈</i> Analytics
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/logout" class="nav-link">
+                    <i>🚪</i> Logout
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="page-header">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <button onclick="history.back()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #333;">&#8592;</button>
+                <h1>Admin Dashboard</h1>
+            </div>
+            <div class="date-time" id="datetime">
+                Loading...
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon" style="background: #e3f2fd; color: #1976d2;">📊</div>
+                </div>
+                <div class="stat-value">{{ stats.total_complaints }}</div>
+                <div class="stat-label">Total Complaints</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon" style="background: #fff3cd; color: #856404;">⏳</div>
+                </div>
+                <div class="stat-value">{{ stats.pending_complaints }}</div>
+                <div class="stat-label">Pending</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon" style="background: #cce5ff; color: #004085;">🔄</div>
+                </div>
+                <div class="stat-value">{{ stats.in_progress_complaints }}</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon" style="background: #d4edda; color: #155724;">✅</div>
+                </div>
+                <div class="stat-value">{{ stats.resolved_complaints }}</div>
+                <div class="stat-label">Resolved</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon" style="background: #f8d7da; color: #721c24;">👥</div>
+                </div>
+                <div class="stat-value">{{ stats.total_users }}</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+        </div>
+
+        <!-- Recent Complaints -->
+        <div class="complaints-table-container">
+            <div class="table-header">
+                <h2>All Complaints</h2>
+                <div class="table-filters">
+                    <select id="statusFilter" onchange="filterByStatus()">
+                        <option value="all">All Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                    </select>
+                </div>
+            </div>
+
+            <table class="complaints-table" id="complaintsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Category</th>
+                        <th>Title</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Comment</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for complaint in recent_complaints %}
+                    <tr id="complaint-{{ complaint.complaint_id }}">
+                        <td>#{{ complaint.complaint_id }}</td>
+                        <td>{{ complaint.user_name }}</td>
+                        <td id="category-{{ complaint.complaint_id }}">{{ complaint.category }}</td>
+                        <td id="title-{{ complaint.complaint_id }}">{{ complaint.title }}</td>
+                        <td id="location-{{ complaint.complaint_id }}">{{ complaint.location }}</td>
+                        <td>
+                            <select class="status-select" id="status-{{ complaint.complaint_id }}" data-original="{{ complaint.status }}">
+                                <option value="Pending" {% if complaint.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="In Progress" {% if complaint.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                <option value="Resolved" {% if complaint.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                            </select>
+                        </td>
+                        <td>
+                            {% if complaint.status == 'Fake' and complaint.comments %}
+                                <div style="font-size: 0.85rem; color: #e53e3e; margin-bottom: 5px; font-weight: 500;">
+                                    {{ complaint.comments[-1].text }}
+                                </div>
+                            {% endif %}
+                            <input type="text" class="comment-input" id="comment-{{ complaint.complaint_id }}" 
+                                   placeholder="Add comment">
+                        </td>
+                        <td>
+                            <button class="btn-update" style="margin-bottom: 5px; width: 100%;" onclick="updateStatus('{{ complaint.complaint_id }}')">
+                                Update
+                            </button>
+                            <button class="btn-update" style="background: #f6ad55; margin-bottom: 5px; color: white; width: 100%;" onclick="openEditModal('{{ complaint.complaint_id }}')">
+                                Edit
+                            </button>
+                            <button class="btn-update" style="background: #e53e3e; color: white; width: 100%;" onclick="openFakeModal('{{ complaint.complaint_id }}')">
+                                Fake Issue
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000;">
+        <div style="background: white; padding: 2rem; border-radius: 10px; width: 100%; max-width: 500px;">
+            <h2 style="margin-bottom: 1.5rem;">Edit Complaint Details</h2>
+            <input type="hidden" id="edit-complaint-id">
+            
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: #333; font-weight: 500;">Category</label>
+                <input type="text" id="edit-category" style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px;">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: #333; font-weight: 500;">Title</label>
+                <input type="text" id="edit-title" style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px;">
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: #333; font-weight: 500;">Location</label>
+                <input type="text" id="edit-location" style="width: 100%; padding: 0.75rem; border: 2px solid #e0e0e0; border-radius: 10px;">
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button onclick="closeEditModal()" style="padding: 0.5rem 1.5rem; background: #e0e0e0; color: #333; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
+                <button onclick="submitEdit()" style="padding: 0.5rem 1.5rem; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fake Report Modal -->
+    <div id="fakeModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000;">
+        <div style="background: white; padding: 2rem; border-radius: 10px; width: 100%; max-width: 400px; text-align: center;">
+            <h2 style="margin-bottom: 1rem;">Report as Fake Issue</h2>
+            <p style="color: #666; margin-bottom: 1.5rem;">Please select a reason for marking this complaint as fake:</p>
+            <input type="hidden" id="fake-complaint-id">
+            <select id="fake-reason" style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 1.5rem; font-size: 1rem;">
+                <option value="Incorrect location">Incorrect location</option>
+                <option value="Duplicate complaint">Duplicate complaint</option>
+                <option value="False information">False information</option>
+                <option value="Spam complaint">Spam complaint</option>
+            </select>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="closeFakeModal()" style="flex: 1; padding: 0.75rem; border: none; border-radius: 8px; background: #eee; cursor: pointer;">Cancel</button>
+                <button onclick="submitFakeReport()" style="flex: 1; padding: 0.75rem; border: none; border-radius: 8px; background: #e53e3e; color: white; cursor: pointer;">Submit Report</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            document.getElementById('datetime').textContent = now.toLocaleDateString('en-US', options);
+        }
+        
+        updateDateTime();
+        setInterval(updateDateTime, 60000);
+
+        function updateStatus(complaintId) {
+            const status = document.getElementById('status-' + complaintId).value;
+            const comment = document.getElementById('comment-' + complaintId).value;
+            
+            fetch(`/admin/update-complaint-status/${complaintId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    status: status,
+                    comment: comment
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Status updated successfully!');
+                    location.reload();
+                } else {
+                    alert('Error updating status: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Error updating status');
+            });
+        }
+
+        function filterByStatus() {
+            const filter = document.getElementById('statusFilter').value;
+            const rows = document.querySelectorAll('#complaintsTable tbody tr');
+            rows.forEach(row => {
+                if (filter === 'all') {
+                    row.style.display = '';
+                } else {
+                    const statusSelect = row.querySelector('.status-select');
+                    const originalStatus = statusSelect ? statusSelect.getAttribute('data-original') : '';
+                    row.style.display = (originalStatus === filter) ? '' : 'none';
+                }
+            });
+        }
+
+        function openEditModal(id) {
+            document.getElementById('edit-complaint-id').value = id;
+            document.getElementById('edit-category').value = document.getElementById('category-' + id).innerText;
+            document.getElementById('edit-title').value = document.getElementById('title-' + id).innerText;
+            document.getElementById('edit-location').value = document.getElementById('location-' + id).innerText;
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        function submitEdit() {
+            const id = document.getElementById('edit-complaint-id').value;
+            const category = document.getElementById('edit-category').value;
+            const title = document.getElementById('edit-title').value;
+            const location = document.getElementById('edit-location').value;
+
+            fetch(`/admin/edit-complaint/${id}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    category: category,
+                    title: title,
+                    location: location
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Complaint updated successfully!');
+                    window.location.reload();
+                } else {
+                    alert('Error updating complaint: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Error updating complaint');
+            });
+        }
+
+        function deleteComplaint(id) {
+            if (confirm('Are you sure you want to delete this complaint? This action cannot be undone.')) {
+                fetch(`/admin/delete-complaint/${id}`, {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Complaint deleted successfully!');
+                        window.location.reload();
+                    } else {
+                        alert('Error deleting complaint: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    alert('Error deleting complaint');
+                });
+            }
+        }
+
+        function openFakeModal(id) {
+            document.getElementById('fake-complaint-id').value = id;
+            document.getElementById('fakeModal').style.display = 'flex';
+        }
+
+        function closeFakeModal() {
+            document.getElementById('fakeModal').style.display = 'none';
+        }
+
+        function submitFakeReport() {
+            const id = document.getElementById('fake-complaint-id').value;
+            const reason = document.getElementById('fake-reason').value;
+
+            fetch(`/admin/mark-fake/${id}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    reason: reason
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Complaint marked as fake and user notified via email.');
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Error submitting fake report');
+            });
+        }
+    </script>
+</body>
+</html>

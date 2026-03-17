@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Issue - Civic Issue Reporting System</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 1rem;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .user-info i {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info h3 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-info p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: background 0.3s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            color: #333;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: #666;
+        }
+
+        /* Report Form */
+        .report-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 2rem;
+            max-width: 900px;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .section-title i {
+            font-size: 1.5rem;
+            color: #667eea;
+        }
+
+        .section-title h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Map Controls */
+        .map-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-location {
+            padding: 0.6rem 1.2rem;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-location:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .btn-location.primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-location.primary:hover {
+            background: #5a67d8;
+        }
+
+        /* Map Container */
+        #map {
+            height: 400px;
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 2px solid #e0e0e0;
+            z-index: 1;
+        }
+
+        .location-coordinates {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .location-coordinates input {
+            flex: 1;
+            padding: 0.6rem;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        #location-details {
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f4fd;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        #selected-address {
+            color: #333;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Search Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 500px;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        #searchResults {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .search-result-item {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-result-item:hover {
+            background: #f5f5f5;
+        }
+
+        .search-result-item .name {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .search-result-item .address {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .modal-close {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .modal-close button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .btn-cancel {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-cancel:hover {
+            background: #d0d0d0;
+        }
+
+        /* File Upload */
+        .file-upload {
+            border: 2px dashed #e0e0e0;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: #667eea;
+        }
+
+        .file-upload i {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .file-upload p {
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-upload small {
+            color: #999;
+        }
+
+        .file-preview {
+            display: none;
+            margin-top: 1rem;
+            position: relative;
+        }
+
+        .file-preview img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+        }
+
+        .remove-file {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .remove-file:hover {
+            background: white;
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 2rem;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Error Message */
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #c33;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-group.full-width {
+                grid-column: span 1;
+            }
+            
+            .map-controls {
+                flex-direction: column;
+            }
+            
+            .btn-location {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>CivicReport</h2>
+        </div>
+        
+        <div class="user-info">
+            <i>👤</i>
+            <h3>{{ session.get('user_name', 'User') }}</h3>
+            <p>Citizen</p>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="/dashboard" class="nav-link">
+                    <i>📊</i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/report-issue" class="nav-link active">
+                    <i>📝</i> Report Issue
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/view-complaints" class="nav-link">
+                    <i>📋</i> My Complaints
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/analytics" class="nav-link">
+                    <i>📈</i> Analytics
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/profile" class="nav-link">
+                    <i>👤</i> Profile
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/logout" class="nav-link">
+                    <i>🚪</i> Logout
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="page-header">
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                <button onclick="history.back()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #333;">&#8592;</button>
+                <h1 style="margin-bottom: 0;">Report an Issue</h1>
+            </div>
+            <p>Help improve your community by reporting civic problems</p>
+        </div>
+
+        {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="report-container">
+            <form method="POST" action="/report-issue" enctype="multipart/form-data" id="reportForm">
+                <!-- Basic Information -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i>📋</i>
+                        <h2>Basic Information</h2>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="category">Issue Category *</label>
+                            <select id="category" name="category" required>
+                                <option value="">Select Category</option>
+                                <option value="Pothole">Pothole</option>
+                                <option value="Garbage">Garbage Overflow</option>
+                                <option value="Drainage">Drainage Blockage</option>
+                                <option value="Street Light">Street Light Not Working</option>
+                                <option value="Water Leakage">Water Leakage</option>
+                                <option value="Road Damage">Road Damage</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="priority">Priority *</label>
+                            <select id="priority" name="priority" required>
+                                <option value="Low">Low</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="High">High</option>
+                                <option value="Urgent">Urgent</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="title">Issue Title *</label>
+                            <input type="text" id="title" name="title" required 
+                                   placeholder="Brief title describing the issue (e.g., Large pothole on Main Road)">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="description">Detailed Description *</label>
+                            <textarea id="description" name="description" required 
+                                      placeholder="Provide detailed information about the issue..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location Information with Working Map -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i>📍</i>
+                        <h2>Location Details</h2>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="location">Location/Address *</label>
+                            <input type="text" id="location" name="location" required 
+                                   placeholder="Enter the location or address">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="landmark">Landmark</label>
+                            <input type="text" id="landmark" name="landmark" 
+                                   placeholder="Nearby landmark (e.g., Near City Mall)">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="area">Area/Locality</label>
+                            <input type="text" id="area" name="area" 
+                                   placeholder="Area or locality name">
+                        </div>
+
+                        <!-- Working Map with Leaflet -->
+                        <div class="form-group full-width">
+                            <label>Select Exact Location on Map *</label>
+                            <div class="map-controls">
+                                <button type="button" class="btn-location primary" onclick="getCurrentLocation()">
+                                    <span>📍</span> Use My Current Location
+                                </button>
+                                <button type="button" class="btn-location" onclick="openSearchModal()">
+                                    <span>🔍</span> Search Location
+                                </button>
+                                <button type="button" class="btn-location" onclick="resetToDefaultLocation()">
+                                    <span>🗺️</span> Reset to Default
+                                </button>
+                            </div>
+                            
+                            <!-- Map Container -->
+                            <div id="map"></div>
+                            
+                            <!-- Coordinates Display -->
+                            <div class="location-coordinates">
+                                <input type="text" id="latitude" name="latitude" placeholder="Latitude" readonly>
+                                <input type="text" id="longitude" name="longitude" placeholder="Longitude" readonly>
+                            </div>
+                            
+                            <!-- Selected Address Display -->
+                            <div id="location-details">
+                                <strong>Selected Location:</strong>
+                                <div id="selected-address"></div>
+                            </div>
+                            
+                            <p style="font-size: 0.8rem; color: #666; margin-top: 5px;">
+                                <i>Click on the map to set the exact location, or use the buttons above</i>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Media Upload -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i>📸</i>
+                        <h2>Upload Photos</h2>
+                    </div>
+
+                    <div class="file-upload" onclick="document.getElementById('image').click()">
+                        <i>📷</i>
+                        <p>Click to upload or drag and drop</p>
+                        <small>Supported: JPG, PNG (Max 5MB)</small>
+                        <input type="file" id="image" name="image" accept="image/*" 
+                               style="display: none;" onchange="previewImage(this)">
+                    </div>
+
+                    <div class="file-preview" id="filePreview">
+                        <img id="previewImg" src="" alt="Preview">
+                        <button type="button" class="remove-file" onclick="removeImage()">×</button>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    Submit Complaint
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Search Modal -->
+    <div id="searchModal" class="modal">
+        <div class="modal-content">
+            <h3>Search Location</h3>
+            <input type="text" id="searchInput" placeholder="Enter area, landmark, or address..." autocomplete="off">
+            <div id="searchResults"></div>
+            <div class="modal-close">
+                <button class="btn-cancel" onclick="closeSearchModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // Initialize map variables
+        let map;
+        let marker;
+        let searchTimeout;
+        
+        // Default location (New Delhi - change this to your city)
+        const defaultLocation = [28.6139, 77.2090];
+        
+        // India bounds
+        const indiaBounds = [
+            [6.4627, 68.1097], // Southwest
+            [35.5133, 97.3954]  // Northeast
+        ];
+
+        // Initialize map when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeMap();
+            
+            // Try to get user's location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const userLocation = [position.coords.latitude, position.coords.longitude];
+                        map.setView(userLocation, 15);
+                        placeMarker(userLocation[0], userLocation[1]);
+                        reverseGeocode(userLocation[0], userLocation[1]);
+                    },
+                    function(error) {
+                        console.log("Using default location:", error.message);
+                        placeMarker(defaultLocation[0], defaultLocation[1]);
+                        reverseGeocode(defaultLocation[0], defaultLocation[1]);
+                    }
+                );
+            } else {
+                placeMarker(defaultLocation[0], defaultLocation[1]);
+                reverseGeocode(defaultLocation[0], defaultLocation[1]);
+            }
+        });
+
+        function initializeMap() {
+            // Create map
+            map = L.map('map', {
+                maxBounds: indiaBounds,
+                maxBoundsViscosity: 1.0,
+                minZoom: 4
+            }).setView(defaultLocation, 12);
+
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+
+            // Add click event to map
+            map.on('click', function(e) {
+                placeMarker(e.latlng.lat, e.latlng.lng);
+                reverseGeocode(e.latlng.lat, e.latlng.lng);
+            });
+        }
+
+        function placeMarker(lat, lng) {
+            // Remove existing marker
+            if (marker) {
+                map.removeLayer(marker);
+            }
+            
+            // Add new marker
+            marker = L.marker([lat, lng], {
+                draggable: true
+            }).addTo(map);
+            
+            // Update coordinates
+            document.getElementById('latitude').value = lat.toFixed(6);
+            document.getElementById('longitude').value = lng.toFixed(6);
+            
+            // Add drag end event
+            marker.on('dragend', function(event) {
+                const position = event.target.getLatLng();
+                document.getElementById('latitude').value = position.lat.toFixed(6);
+                document.getElementById('longitude').value = position.lng.toFixed(6);
+                reverseGeocode(position.lat, position.lng);
+            });
+        }
+
+        function reverseGeocode(lat, lng) {
+            // Using Nominatim API for reverse geocoding
+            const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`;
+            
+            fetch(url, {
+                headers: {
+                    'Accept-Language': 'en'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.display_name) {
+                    document.getElementById('location-details').style.display = 'block';
+                    document.getElementById('selected-address').textContent = data.display_name;
+                    
+                    // Also update the location input field
+                    if (!document.getElementById('location').value) {
+                        document.getElementById('location').value = data.display_name.split(',')[0];
+                    }
+                }
+            })
+            .catch(error => console.log('Reverse geocoding error:', error));
+        }
+
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        
+                        map.setView([lat, lng], 16);
+                        placeMarker(lat, lng);
+                        reverseGeocode(lat, lng);
+                    },
+                    function(error) {
+                        alert('Error getting location: ' + error.message);
+                    }
+                );
+            } else {
+                alert('Geolocation is not supported by your browser');
+            }
+        }
+
+        function searchAddress(query) {
+            if (query.length < 3) return;
+            
+            const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5`;
+            
+            fetch(url, {
+                headers: {
+                    'Accept-Language': 'en'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.length > 0) {
+                    const first = data[0];
+                    map.setView([first.lat, first.lon], 15);
+                    placeMarker(first.lat, first.lon);
+                    reverseGeocode(first.lat, first.lon);
+                }
+            });
+        }
+
+        function openSearchModal() {
+            document.getElementById('searchModal').style.display = 'flex';
+            document.getElementById('searchInput').focus();
+        }
+
+        function closeSearchModal() {
+            document.getElementById('searchModal').style.display = 'none';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchResults').innerHTML = '';
+        }
+
+        function resetToDefaultLocation() {
+            map.setView(defaultLocation, 12);
+            placeMarker(defaultLocation[0], defaultLocation[1]);
+            reverseGeocode(defaultLocation[0], defaultLocation[1]);
+        }
+
+        // Search input handler
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            clearTimeout(searchTimeout);
+            const query = e.target.value;
+            
+            if (query.length < 3) {
+                document.getElementById('searchResults').innerHTML = '';
+                return;
+            }
+            
+            searchTimeout = setTimeout(() => {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&addressdetails=1`;
+                
+                fetch(url, {
+                    headers: {
+                        'Accept-Language': 'en'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    const resultsDiv = document.getElementById('searchResults');
+                    resultsDiv.innerHTML = '';
+                    
+                    data.forEach(item => {
+                        const div = document.createElement('div');
+                        div.className = 'search-result-item';
+                        div.innerHTML = `
+                            <div class="name">${item.display_name.split(',')[0]}</div>
+                            <div class="address">${item.display_name}</div>
+                        `;
+                        div.onclick = function() {
+                            map.setView([item.lat, item.lon], 16);
+                            placeMarker(item.lat, item.lon);
+                            reverseGeocode(item.lat, item.lon);
+                            closeSearchModal();
+                        };
+                        resultsDiv.appendChild(div);
+                    });
+                });
+            }, 500);
+        });
+
+        // Image preview
+        function previewImage(input) {
+            const preview = document.getElementById('filePreview');
+            const previewImg = document.getElementById('previewImg');
+            
+            if (input.files && input.files[0]) {
+                // Check file size (max 5MB)
+                if (input.files[0].size > 5 * 1024 * 1024) {
+                    alert('File size must be less than 5MB');
+                    input.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeImage() {
+            document.getElementById('image').value = '';
+            document.getElementById('filePreview').style.display = 'none';
+            document.getElementById('previewImg').src = '';
+        }
+
+        // Form validation
+        document.getElementById('reportForm').addEventListener('submit', function(e) {
+            const category = document.getElementById('category').value;
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+            const location = document.getElementById('location').value;
+            const latitude = document.getElementById('latitude').value;
+            const longitude = document.getElementById('longitude').value;
+            
+            if (!category || !title || !description || !location) {
+                e.preventDefault();
+                alert('Please fill in all required fields.');
+                return false;
+            }
+            
+            if (!latitude || !longitude) {
+                e.preventDefault();
+                alert('Please select a location on the map.');
+                return false;
+            }
+            
+            // Show loading state
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+            
+            return true;
+        });
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('searchModal');
+            if (event.target === modal) {
+                closeSearchModal();
+            }
+        };
+    </script>
+</body>
+</html>

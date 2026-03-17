@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter OTP - Civic Issue Reporting System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 420px;
+            padding: 2.5rem;
+            animation: slideUp 0.5s ease;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .header h1 { color: #333; font-size: 1.8rem; margin-bottom: 0.5rem; }
+        .header p  { color: #666; font-size: 0.95rem; line-height: 1.5; }
+        .icon { font-size: 3.5rem; margin-bottom: 0.75rem; display: block; }
+
+        /* OTP input boxes */
+        .otp-wrapper {
+            display: flex;
+            gap: 0.6rem;
+            justify-content: center;
+            margin: 1.5rem 0 0.5rem;
+        }
+        .otp-box {
+            width: 52px;
+            height: 58px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            text-align: center;
+            color: #333;
+            transition: border-color 0.3s, box-shadow 0.2s;
+        }
+        .otp-box:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
+        }
+
+        /* Hidden real input */
+        #otp-hidden { display: none; }
+
+        .timer {
+            text-align: center;
+            color: #999;
+            font-size: 0.88rem;
+            margin-bottom: 1.5rem;
+        }
+        .timer span { color: #e53e3e; font-weight: 600; }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102,126,234,0.4); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .error-message {
+            background: #fee; color: #c33;
+            padding: 1rem; border-radius: 10px;
+            margin-bottom: 1rem; text-align: center;
+            font-size: 0.92rem;
+        }
+        .resend-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .resend-link a { color: #667eea; text-decoration: none; font-weight: 500; }
+        .resend-link a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button onclick="history.back()" style="position: absolute; left: 0; top: 0; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #667eea;">&#8592;</button>
+            <span class="icon">🔐</span>
+            <h1>Enter OTP</h1>
+            <p>We've sent a 6-digit code to your Gmail. Enter it below to continue.</p>
+        </div>
+
+        {% if error %}
+        <div class="error-message">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="/verify-otp" id="otpForm">
+            <!-- Visible OTP boxes -->
+            <div class="otp-wrapper">
+                <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off" id="b1">
+                <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off" id="b2">
+                <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off" id="b3">
+                <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off" id="b4">
+                <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off" id="b5">
+                <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off" id="b6">
+            </div>
+
+            <!-- Hidden input that carries the actual OTP value -->
+            <input type="hidden" name="otp" id="otp-hidden">
+
+            <div class="timer">Code expires in <span id="countdown">15:00</span></div>
+
+            <button type="submit" class="btn" id="verifyBtn">Verify OTP</button>
+        </form>
+
+        <div class="resend-link">
+            Didn't receive the code? <a href="/forgot-password">Resend OTP</a>
+        </div>
+    </div>
+
+    <script>
+        const boxes = ['b1','b2','b3','b4','b5','b6'].map(id => document.getElementById(id));
+
+        boxes.forEach((box, i) => {
+            box.addEventListener('input', () => {
+                // Allow only digits
+                box.value = box.value.replace(/[^0-9]/g, '');
+                if (box.value && i < 5) boxes[i + 1].focus();
+                updateHidden();
+            });
+            box.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !box.value && i > 0) {
+                    boxes[i - 1].focus();
+                }
+            });
+            box.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+                [...pasted].slice(0, 6).forEach((ch, idx) => {
+                    if (boxes[idx]) boxes[idx].value = ch;
+                });
+                updateHidden();
+                const nextEmpty = boxes.find(b => !b.value);
+                if (nextEmpty) nextEmpty.focus();
+                else boxes[5].focus();
+            });
+        });
+
+        function updateHidden() {
+            document.getElementById('otp-hidden').value = boxes.map(b => b.value).join('');
+        }
+
+        document.getElementById('otpForm').addEventListener('submit', function(e) {
+            updateHidden();
+            const otp = document.getElementById('otp-hidden').value;
+            if (otp.length < 6) {
+                e.preventDefault();
+                alert('Please enter all 6 digits of the OTP.');
+            }
+        });
+
+        // Countdown timer (15 minutes)
+        let seconds = 15 * 60;
+        const countdownEl = document.getElementById('countdown');
+        const verifyBtn = document.getElementById('verifyBtn');
+        const timer = setInterval(() => {
+            seconds--;
+            if (seconds <= 0) {
+                clearInterval(timer);
+                countdownEl.textContent = 'Expired';
+                countdownEl.style.color = '#e53e3e';
+                verifyBtn.disabled = true;
+                verifyBtn.textContent = 'OTP Expired — Resend';
+            } else {
+                const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+                const s = (seconds % 60).toString().padStart(2, '0');
+                countdownEl.textContent = `${m}:${s}`;
+            }
+        }, 1000);
+
+        // Auto-focus first box
+        boxes[0].focus();
+    </script>
+</body>
+</html>
